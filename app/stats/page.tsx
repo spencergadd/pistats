@@ -2,6 +2,8 @@ import { getSystemDetails } from "@/lib/system";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const systemInfo = await getSystemDetails();
 
