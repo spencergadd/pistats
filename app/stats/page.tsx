@@ -1,6 +1,7 @@
 import { getSystemDetails } from "@/lib/system";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { AutoRefresh } from "@/components/auto-refresh";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,8 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
-      <h1 className="text-3xl font-bold mb-6 text-foreground">Raspberry Pi</h1>
+      <h1 className="text-3xl font-bold mb-2 text-foreground">Raspberry Pi</h1>
+      <AutoRefresh updated={new Date().toLocaleTimeString("en-US")} />
 
       {/* System Information */}
       <Card className="w-full max-w-md mb-6">

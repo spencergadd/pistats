@@ -4,12 +4,23 @@ import { promisify } from "util";
 
 const execAsync = promisify(exec);
 
-function getCpuUsage() {
-  const cpus = os.cpus();
-  return cpus.map((cpu) => {
-    const total = Object.values(cpu.times).reduce((acc, tv) => acc + tv, 0);
-    const usage = 100 - (100 * cpu.times.idle) / total;
-    return usage.toFixed(1);
+const CPU_SAMPLE_MS = 500;
+
+function readCpuTimes() {
+  return os.cpus().map(({ times }) => ({
+    idle: times.idle,
+    total: Object.values(times).reduce((acc, tv) => acc + tv, 0),
+  }));
+}
+
+// The OS only reports totals since boot, so compare two readings.
+async function getCpuUsage() {
+  const before = readCpuTimes();
+  await new Promise((resolve) => setTimeout(resolve, CPU_SAMPLE_MS));
+  return readCpuTimes().map((after, i) => {
+    const total = after.total - before[i].total;
+    const idle = after.idle - before[i].idle;
+    return (total > 0 ? 100 * (1 - idle / total) : 0).toFixed(1);
   });
 }
 
@@ -88,7 +99,7 @@ function getOSInfo() {
 }
 
 export async function getSystemDetails() {
-  const cpuUsage = getCpuUsage();
+  const cpuUsage = await getCpuUsage();
   const cpuTemp = await getCpuTemp();
   const totalMem = os.totalmem();
   const freeMem = os.freemem();
