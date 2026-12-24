@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# pistats
 
-## Getting Started
+A small web page that shows how my Raspberry Pi is doing. I can open it from any device on my home network instead of having to SSH in.
 
-First, run the development server:
+It shows:
+
+- CPU temperature
+- CPU usage for each core
+- load average
+- memory and disk usage
+- uptime and some basic system info
+
+The page updates every 5 seconds and tells you if it can't reach the Pi. It doesn't save any history, it's just what's happening right now.
+
+## Running it
+
+You'll need Node.js on the Pi. I'm using version 20 on a Pi 4.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/spencergadd/pistats.git
+cd pistats
+npm install
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then go to `http://<your-pi's-ip>:3000/stats`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+I use [pm2](https://pm2.keymetrics.io/) to keep it running:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pm2 start npm --name pistats -- start
+pm2 save
+pm2 startup   # prints a command to run so it starts on boot
+```
 
-## Learn More
+## Good to know
 
-To learn more about Next.js, take a look at the following resources:
+- It only works on a Raspberry Pi, because the temperature comes from the `vcgencmd` command.
+- There's no login, so I wouldn't put it on the open internet.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How it works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+It's a Next.js app written in TypeScript, with Tailwind for the styling. Most of the numbers come from Node's built-in `os` module, and disk usage comes from `df`. The code that collects it all is in `lib/system.ts`.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+I'm an amateur and this is a hobby project, so there are probably better ways to do some of this.
